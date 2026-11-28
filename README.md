@@ -1,158 +1,144 @@
-# PixelAnimate: Pixel Art Animation. Reinvented
+# PixelAnimate
 
-> A browser studio that implements the 2D UV-mapped pixel art animation technique designed by **aarthificial** for the indie game **Astortion** ([YouTube Devlog](https://youtu.be/HsOKwUwL1bE)).
+> A browser studio for UV-mapped pixel art animation: swap skins, equipment and effects without redrawing every frame.
 
-[**Live demo**](https://siddhu-123.github.io/pixelanimate/) · [Features](#-features--capabilities) · [Quick start](#-quick-start) · [Known limitations](#-known-limitations)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-![Engine Support](https://img.shields.io/badge/Engines-Unity%20%7C%20Godot%20%7C%20GameMaker%20%7C%20WebGL-26c6ba)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+[Live demo](https://siddhu-123.github.io/pixelanimate/) · [Quick start](#quick-start) · [Known limitations](#known-limitations)
 
 ![PixelAnimate 3-panel inspector](docs/screenshots/inspector.png)
 
-> **Unofficial fan project.** It is not affiliated with or endorsed by aarthificial or Astortion. The character and skin names refer to the Astortion devlog the technique was demonstrated in; the code and pixel data here were written for this project.
+> **Unofficial fan project.** It is not affiliated with or endorsed by aarthificial or Astortion. The technique comes from the Astortion devlog; the code and pixel data here were written for this project.
 
 | Skin Painter | Asset Importer & Baker | Engine Exporters |
 |---|---|---|
 | ![Skin painter](docs/screenshots/skin-painter.png) | ![Importer](docs/screenshots/importer.png) | ![Exporters](docs/screenshots/exporters.png) |
 
----
+## At a glance
 
-## 💡 The Core Concept
+| | |
+|---|---|
+| **What** | Studio that separates pixel-art appearance from motion using UV maps and a lookup texture |
+| **Stack** | React 19, TypeScript, Vite, Tailwind CSS 4, WebGL with Canvas 2D fallback |
+| **Status** | Complete |
+| **Run it** | `npm install && npm run dev` |
 
-In traditional pixel art animation, changing a character's clothing, equipment, lighting, or skin requires redrawing every cel of every animation. In 3D animation, this problem is solved by separating the **mesh/appearance** from the **bones/motion**.
+## How it works
 
-**PixelAnimate** achieves that exact separation in pure 2D pixel art:
+Traditional pixel art needs every cel redrawn to change clothing, equipment or lighting. This project separates the **mesh/appearance** from the **bones/motion**, as 3D animation does:
 
-1. **Source Animation**: Each pixel in an animation cel stores **UV coordinates** instead of visual colors:
-   - **Red Channel**: $U$ coordinate ($X$ position in Lookup Texture)
-   - **Green Channel**: $V$ coordinate ($Y$ position in Lookup Texture)
-   - **Alpha Channel**: Visibility (opaque vs transparent)
-2. **Lookup Texture (Skin)**: An unwrapped 2D texture (e.g. $32 \times 32$) mapping character features (hair, face, eyes, arms, AST-1 device, torso, legs, boots).
-3. **Hardware Shader**: Samples $(U, V)$ from the Source Animation, then samples the Lookup Texture at $(U, V)$ to render the final visual color.
-4. **Intermediate Map & Pipeline**: Because raw UV values are indistinguishable dark pixels ($0..31$), animators draw using an intermediate **Map** with high-contrast, striped colors (e.g. violet stripe = knee). An **Asset Importer** compiles these Mapped frames into baked UV Source textures.
+1. **Source animation**: each pixel stores UV coordinates instead of colour — red = U, green = V, alpha = visibility.
+2. **Lookup texture (skin)**: a small unwrapped texture (for example 32 × 32) holding hair, face, eyes, arms, device, torso, legs and boots.
+3. **Shader**: samples the UV from the source frame, then samples the lookup texture at that UV to produce the final colour.
+4. **Intermediate map**: because raw UV values look like dark pixels, animators draw with a high-contrast striped map; the importer bakes mapped frames into UV source textures.
 
----
+## Features
 
-## ✨ Features & Capabilities
+- **3-panel synchronized inspector**: source UV frames, live result, and the lookup texture side by side.
+- **UV inspection tools**: brightness boost for dark 0–31 values, and channel isolation for U, V or both.
+- **Bidirectional cross-highlighting**: hover a sprite pixel to see its lookup coordinate, or hover the lookup to see every pixel that uses it.
+- **Playback controls**: play, pause, step, 1–60 FPS, loop, flip, 1×–24× zoom, pixel grid and five viewport backgrounds.
+- **Runtime effects**: AST-1 arm device toggle, angle-dependent accessories, mud accumulation and washing, and face/neck shadows.
+- **Skin painter**: pencil, eraser, flood fill, eyedropper, line, rectangle and shading brushes with undo/redo and preset palettes.
+- **Asset importer and UV baker**: correlates mapped cels against the map template with colour tolerance, reports unmatched pixels, and exports baked spritesheets.
+- **Engine exporters**: Unity HLSL shader and C# postprocessor, Godot 4 shader, GameMaker shader and GML draw script.
+- **CLI tools**: `scripts/bake_uv.py` and `scripts/generate_map.py` for headless baking and map generation.
 
-### 1. 3-Panel Synchronized Inspector (Exact Devlog UI)
-- **SOURCE Panel**:
-  - Displays the UV coordinate frames.
-  - **Brightness Boost**: Amplifies dark UV coordinate values ($0..31$) to full visible spectrum ($0..255$) so animators can visually inspect coordinate gradients (exactly as demonstrated by aarthificial).
-  - **Channel Isolation**: Isolate All UV, U (Red / X) channel only, or V (Green / Y) channel only.
-- **RESULT Panel**:
-  - Live animated character rendered with the active Lookup Texture in real-time.
-  - Controls: Play, Pause, Step Forward/Backward, FPS Slider ($1 - 60$ FPS), Loop, Flip Horizontal.
-  - Zoom levels ($1\times$ to $24\times$), Pixel Grid toggle, Viewport backgrounds (Dark, Astortion Teal, Checkerboard, Clean White, Green Screen).
-- **LOOKUP Panel**:
-  - Displays the $32 \times 32$ unwrapped appearance texture.
-- **Bidirectional UV Cross-Highlighting**:
-  - Hovering or clicking on any pixel in the character sprite immediately highlights the corresponding coordinate on the Lookup texture with coordinates readout.
-  - Hovering on the Lookup texture highlights every pixel on the character that references that UV spot!
+## Progress
 
-### 2. Real-Time Dynamic Runtime Effects (Devlog Showcase)
-- **AST-1 Arm Device Toggle**: Instantly equip or unequip Alice's gravity-distortion white device on her right arm.
-- **3D Angle-Dependent Details**: Toggle asymmetric accessories (e.g. hairpin) visible only from specific viewing angles.
-- **Dynamic Mud / Dirt Simulation**:
-  - Running through mud accumulates dirt on shoes and pants in real-time.
-  - Interactive dirt slider and "Run in Mud" simulation loop.
-- **Dynamic Water Cleaning**:
-  - "Wash Clean" simulation that washes dirt off the character in real-time.
-- **Face Shadows & Directional Lighting**:
-  - Toggle dramatic face and neck shadows across all animation frames simultaneously.
+| Area / Feature | Status | Notes |
+|---|---|---|
+| 3-panel inspector | ✅ Done | Source, result and lookup panels |
+| UV cross-highlighting | ✅ Done | Both directions with coordinate readout |
+| Playback and viewport controls | ✅ Done | FPS, zoom, grid, backgrounds |
+| Runtime effects | ✅ Done | Device, accessories, mud, water, shadows |
+| Skin painter | ✅ Done | Brushes, palettes, undo/redo |
+| Asset importer and UV baker | ✅ Done | Tolerance matching and diagnostics |
+| Unity exporter | ✅ Done | Shader plus C# postprocessor |
+| Godot 4 exporter | ✅ Done | CanvasItem shader |
+| GameMaker exporter | ✅ Done | Fragment shader plus GML script |
+| Python CLI tools | ✅ Done | Bake and map generation |
+| Keyboard shortcuts and help | ✅ Done | See the table below |
 
-### 3. Interactive In-Game Skin Painter
-- Paint directly onto the Lookup Texture with **zero-latency real-time animation updates**:
-  - Tools: Pencil, Eraser, Fill Bucket (Flood Fill), Color Eyedropper, Line, Rectangle, Shading brushes (Darken / Lighten).
-  - Preset Palettes: Astortion Official, PICO-8, Endesga 32.
-  - Multi-level Undo & Redo (`Ctrl+Z`, `Ctrl+Y`).
-  - Bundled Preset Skins:
-    - *Alice Classic (AST-1 Device)*
-    - *Alice Prologue (Pre-AST-1)*
-    - *Casual White Shirt / Khaki Pants*
-    - *Stealth Infiltrator (Midnight suit & cyan visor)*
-    - *Cyberpunk Suit (Neon power conduits)*
+## Quick start
 
-### 4. Authoring Pipeline & Asset Importer
-- **Striped Map Reference**: High-contrast palette map where features like knees, elbows, and torso have distinct striped colors.
-- **Asset Importer & UV Baker**:
-  - Automatically correlates Mapped animation cels against the Map template.
-  - Euclidean color tolerance threshold matching.
-  - Diagnostics: unmatched pixel detection, error highlights, and conversion statistics.
-  - Export baked UV spritesheets directly from browser.
+Requires Node.js 22+.
 
-### 5. Multi-Engine Exporters & Scripts
-- **Unity**: Custom HLSL ShaderLab shader (`engines/unity/AstortionPixelArt.shader`) + C# Asset Postprocessor (`engines/unity/PixelArtImporter.cs`).
-- **Godot 4**: Godot CanvasItem shader (`engines/godot/astortion_uv.gdshader`).
-- **GameMaker**: Fragment shader (`engines/gamemaker/shd_rpaa.fsh`) + GML draw script (`engines/gamemaker/rpaa_draw.gml`).
-- **Python CLI Tools**:
-  - `scripts/bake_uv.py`: Headless command-line UV compiler.
-  - `scripts/generate_map.py`: Headless command-line striped map generator.
+```bash
+git clone https://github.com/Siddhu-123/pixelanimate.git
+cd pixelanimate
+npm install
+npm run dev
+```
 
----
+Open `http://localhost:5173`.
 
-## 🚀 Quick Start
+Build for production:
 
-### Web Studio
+```bash
+npm run build
+```
 
-1. **Install dependencies** (Node.js 22+):
-   ```bash
-   git clone https://github.com/Siddhu-123/pixelanimate.git
-   cd pixelanimate
-   npm install
-   ```
+To deploy under a sub-path (as GitHub Pages does), set `BASE_PATH`, for example `BASE_PATH=/pixelanimate/ npm run build`. The workflow in `.github/workflows/pages.yml` does this on every push to `main`.
 
-2. **Start development server**:
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:5173` in your browser.
+### Command line tools
 
-3. **Build for production**:
-   ```bash
-   npm run build
-   ```
-   To deploy under a sub-path (as GitHub Pages does), set `BASE_PATH`, for example `BASE_PATH=/pixelanimate/ npm run build`. The included workflow in `.github/workflows/pages.yml` does this on every push to `main`.
+Requires Python 3 with Pillow.
 
-### Command Line Tools
+```bash
+# Bake an animation into UV coordinates
+python3 scripts/bake_uv.py --map map_template.png --input mapped_spritesheet.png --output baked_uv.png --tolerance 5
 
-- **Bake an animation into UV coordinates**:
-  ```bash
-  python3 scripts/bake_uv.py --map map_template.png --input mapped_spritesheet.png --output baked_uv.png --tolerance 5
-  ```
+# Generate a new striped reference map
+python3 scripts/generate_map.py --width 32 --height 32 --output my_map.png
+```
 
-- **Generate a new striped reference Map**:
-  ```bash
-  python3 scripts/generate_map.py --width 32 --height 32 --output my_map.png
-  ```
-
----
-
-## 🎮 Keyboard Shortcuts
+## Keyboard shortcuts
 
 | Key | Action |
-| --- | --- |
-| `Space` | Play / Pause Animation |
-| `←` / `→` | Step Backward / Forward by Cel |
-| `1` | Switch to 3-Panel Inspector |
-| `2` | Switch to Skin Painter Studio |
-| `3` | Switch to Asset Importer & Baker |
-| `4` | Switch to Engine Exporters |
-| `Ctrl+Z` / `Ctrl+Y` | Undo / Redo in Skin Painter |
+|---|---|
+| `Space` | Play / pause animation |
+| `←` / `→` | Step backward / forward by cel |
+| `1` | Switch to 3-panel inspector |
+| `2` | Switch to skin painter studio |
+| `3` | Switch to asset importer and baker |
+| `4` | Switch to engine exporters |
+| `Ctrl+Z` / `Ctrl+Y` | Undo / redo in skin painter |
 
----
+## Project structure
 
-## 🧱 Tech Stack
+```
+src/
+  App.tsx                  tab shell and keyboard shortcuts
+  components/              inspector, skin painter, importer, exporters, effects bar
+  engine/                  UV compiler, shader engine, effects, map generator
+  data/                    default Alice frames and palettes
+  utils/                   spritesheet and engine template export
+engines/                   Unity, Godot and GameMaker shaders and scripts
+scripts/                   Python bake/map tools and screenshot capture
+docs/screenshots/          README images
+```
 
-React 19 · TypeScript · Vite · Tailwind CSS 4 · lucide-react. The engine code (UV compiler, shader sampler, effects, map generator) is plain TypeScript under `src/engine`; the CLI tools are standalone Python scripts under `scripts/`.
+## Tech stack
 
-## ⚠️ Known Limitations
+- React 19 + TypeScript + Vite
+- Tailwind CSS 4 with PostCSS
+- lucide-react icons
+- Canvas-based rendering and shader sampling in `src/engine` (WebGL with Canvas 2D fallback)
+- Standalone Python tools with Pillow
+- Deployed as static files to GitHub Pages
+
+## Known limitations
 
 - U/V values are stored in 8 bits, so lookup textures larger than 256 px wrap or clip (affects both `UVCompiler.ts` and `scripts/bake_uv.py`).
-- `scripts/generate_map.py` builds its striped palette in HSV while the web app uses HSL, so maps generated by the two paths differ.
+- `scripts/generate_map.py` builds its striped palette in HSV while the web app uses HSL, so maps from the two paths differ.
 - The runtime-effects bar recreates its timers on every tick (performance only).
 
-## 📜 Credits
+## Credits
 
 - Original concept and devlog: **aarthificial** ([YouTube](https://youtu.be/HsOKwUwL1bE))
 - Featured game: **Astortion**
