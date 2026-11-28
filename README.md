@@ -1,52 +1,88 @@
-# PixelAnimate
+<a id="readme-top"></a>
 
-> A browser studio for UV-mapped pixel art animation: swap skins, equipment and effects without redrawing every frame.
+<div align="center">
 
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-blue)
+<h1>PixelAnimate</h1>
 
-[Live demo](https://siddhu-123.github.io/pixelanimate/) · [Quick start](#quick-start) · [Known limitations](#known-limitations)
+<p><b>A browser studio for UV-mapped pixel art animation: swap skins, equipment and effects without redrawing every frame.</b><br/>
+It separates appearance from motion using a UV source frame and a small lookup texture, as 3D animation does.</p>
 
-![PixelAnimate 3-panel inspector](docs/screenshots/inspector.png)
+<p>
+  <a href="https://siddhu-123.github.io/pixelanimate/"><b>Live demo</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#known-limitations">Known limitations</a>
+</p>
 
-> **Unofficial fan project.** It is not affiliated with or endorsed by aarthificial or Astortion. The technique comes from the Astortion devlog; the code and pixel data here were written for this project.
+<p>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&amp;logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&amp;logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&amp;logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/status-complete-brightgreen" alt="Status: complete" />
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT" />
+</p>
 
-| Skin Painter | Asset Importer & Baker | Engine Exporters |
-|---|---|---|
-| ![Skin painter](docs/screenshots/skin-painter.png) | ![Importer](docs/screenshots/importer.png) | ![Exporters](docs/screenshots/exporters.png) |
+</div>
 
-## At a glance
+<p align="center"><img src="docs/screenshots/inspector.png" alt="PixelAnimate three-panel inspector" width="900" /></p>
 
-| | |
-|---|---|
-| **What** | Studio that separates pixel-art appearance from motion using UV maps and a lookup texture |
-| **Stack** | React 19, TypeScript, Vite, Tailwind CSS 4, WebGL with Canvas 2D fallback |
-| **Status** | Complete |
-| **Run it** | `npm install && npm run dev` |
+**Unofficial fan project.** It is not affiliated with or endorsed by aarthificial or Astortion. The technique comes from the Astortion devlog; the code and pixel data here were written for this project.
 
-## How it works
+## Highlights
 
-Traditional pixel art needs every cel redrawn to change clothing, equipment or lighting. This project separates the **mesh/appearance** from the **bones/motion**, as 3D animation does:
-
-1. **Source animation**: each pixel stores UV coordinates instead of colour — red = U, green = V, alpha = visibility.
-2. **Lookup texture (skin)**: a small unwrapped texture (for example 32 × 32) holding hair, face, eyes, arms, device, torso, legs and boots.
-3. **Shader**: samples the UV from the source frame, then samples the lookup texture at that UV to produce the final colour.
-4. **Intermediate map**: because raw UV values look like dark pixels, animators draw with a high-contrast striped map; the importer bakes mapped frames into UV source textures.
+- **Appearance separated from motion.** Each source pixel stores UV coordinates — red = U, green = V, alpha = visibility — and a shader looks up its colour in a small unwrapped skin texture.
+- **Hardware-accelerated preview.** A WebGL shader in `ShaderEngine` renders the result with a Canvas 2D fallback when WebGL is unavailable.
+- **Bidirectional cross-highlighting.** Hover a sprite pixel to see its lookup coordinate, or hover the lookup to see every pixel that uses it.
+- **Real import diagnostics.** `UVCompiler` matches mapped cels to a striped template with a configurable colour tolerance and reports unmatched pixels before baking UV spritesheets.
+- **Ships engine-ready output.** Unity HLSL plus a C# postprocessor, a Godot 4 canvas-item shader, and a GameMaker shader with a GML draw script, plus headless Python tools.
 
 ## Features
+
+### Inspect and play
 
 - **3-panel synchronized inspector**: source UV frames, live result, and the lookup texture side by side.
 - **UV inspection tools**: brightness boost for dark 0–31 values, and channel isolation for U, V or both.
 - **Bidirectional cross-highlighting**: hover a sprite pixel to see its lookup coordinate, or hover the lookup to see every pixel that uses it.
 - **Playback controls**: play, pause, step, 1–60 FPS, loop, flip, 1×–24× zoom, pixel grid and five viewport backgrounds.
 - **Runtime effects**: AST-1 arm device toggle, angle-dependent accessories, mud accumulation and washing, and face/neck shadows.
+
+### Author and import
+
 - **Skin painter**: pencil, eraser, flood fill, eyedropper, line, rectangle and shading brushes with undo/redo and preset palettes.
 - **Asset importer and UV baker**: correlates mapped cels against the map template with colour tolerance, reports unmatched pixels, and exports baked spritesheets.
+- **Intermediate map workflow**: animators draw with a high-contrast striped map because raw UV values look like dark pixels; the importer bakes mapped frames into UV source textures.
+
+### Export
+
 - **Engine exporters**: Unity HLSL shader and C# postprocessor, Godot 4 shader, GameMaker shader and GML draw script.
 - **CLI tools**: `scripts/bake_uv.py` and `scripts/generate_map.py` for headless baking and map generation.
+
+<table>
+  <tr>
+    <td align="center"><b>Skin painter</b><br/><img src="docs/screenshots/skin-painter.png" alt="PixelAnimate skin painter" width="420" /></td>
+    <td align="center"><b>Asset importer &amp; baker</b><br/><img src="docs/screenshots/importer.png" alt="PixelAnimate asset importer and baker" width="420" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Engine exporters</b><br/><img src="docs/screenshots/exporters.png" alt="PixelAnimate engine exporters" width="620" /></td>
+  </tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Mapped animation cels"] --> B["UVCompiler with colour tolerance"]
+  B --> C["Baked UV source spritesheet"]
+  C --> D["WebGL shader with Canvas 2D fallback"]
+  E["Lookup skin texture"] --> D
+  D --> F["Rendered animation"]
+  B --> G["Unmatched pixel diagnostics"]
+  F --> H["Unity, Godot and GameMaker exporters"]
+```
+
+Traditional pixel art needs every cel redrawn to change clothing, equipment or lighting. Each source pixel carries UV coordinates instead of colour. The importer correlates mapped cels against the striped map template, bakes them into UV source textures and reports pixels it could not match. The shader samples UV from the source frame, then samples the lookup texture at that UV to produce the final colour. A small unwrapped texture — for example 32 × 32 — holds hair, face, eyes, arms, device, torso, legs and boots.
 
 ## Progress
 
@@ -68,6 +104,8 @@ Traditional pixel art needs every cel redrawn to change clothing, equipment or l
 
 Requires Node.js 22+.
 
+1. Clone and run the dev server:
+
 ```bash
 git clone https://github.com/Siddhu-123/pixelanimate.git
 cd pixelanimate
@@ -75,9 +113,9 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+2. Open `http://localhost:5173`.
 
-Build for production:
+3. Build for production:
 
 ```bash
 npm run build
@@ -109,7 +147,8 @@ python3 scripts/generate_map.py --width 32 --height 32 --output my_map.png
 | `4` | Switch to engine exporters |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo in skin painter |
 
-## Project structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```
 src/
@@ -123,14 +162,17 @@ scripts/                   Python bake/map tools and screenshot capture
 docs/screenshots/          README images
 ```
 
+</details>
+
 ## Tech stack
 
-- React 19 + TypeScript + Vite
-- Tailwind CSS 4 with PostCSS
-- lucide-react icons
-- Canvas-based rendering and shader sampling in `src/engine` (WebGL with Canvas 2D fallback)
-- Standalone Python tools with Pillow
-- Deployed as static files to GitHub Pages
+| Layer | Technology |
+|---|---|
+| UI | React 19, TypeScript, Vite 8 |
+| Styling | Tailwind CSS 4 with PostCSS, lucide-react icons |
+| Rendering | Canvas-based rendering and shader sampling in `src/engine` (WebGL with Canvas 2D fallback) |
+| CLI | Standalone Python tools with Pillow |
+| Hosting | Static files deployed to GitHub Pages |
 
 ## Known limitations
 
@@ -146,3 +188,5 @@ docs/screenshots/          README images
 ## License
 
 [MIT](LICENSE) © 2026 B S Siddhartha
+
+<p align="right"><a href="#readme-top">Back to top ↑</a></p>
